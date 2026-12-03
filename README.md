@@ -7,8 +7,10 @@ hybrid authentication through the DDS Security Authentication SPI.
 
 `main` is the maintained development reference. The PKI-DH implementation was
 introduced on [`pkidh-mlkem`](https://github.com/qursa-uc3m/pqsec-dds/tree/pkidh-mlkem).
-It replaces the earlier experimental protocol 1.1 and requires OpenSSL 3.6 or
-newer. Existing protocol 1.1 peers are not wire-compatible with this version.
+It replaces the earlier experimental protocol 1.1. The tested environment uses
+OpenSSL 3.6; Cyclone retains its OpenSSL 3.5 minimum, while the OpenDDS adapter
+requires 3.6 or newer. Existing protocol 1.1 peers are not wire-compatible with
+this version.
 
 Both adapters support ML-KEM-768, ML-KEM-1024 and X25519MLKEM768, with pure
 ML-DSA-65, pure ML-DSA-87 or ECDSA P-256 identities. The DDS hash and traffic-key

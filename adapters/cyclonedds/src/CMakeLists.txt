@@ -40,8 +40,8 @@ if(CYCLONEDDS_PATH)
 endif()
 find_package(CycloneDDS REQUIRED)
 find_package(Threads REQUIRED)
-# X25519MLKEM768 requires OpenSSL 3.6.
-find_package(OpenSSL 3.6 REQUIRED COMPONENTS Crypto SSL)
+# The default provider includes the PQ algorithms beginning with OpenSSL 3.5.
+find_package(OpenSSL 3.5 REQUIRED COMPONENTS Crypto SSL)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../../cmake/CheckOpenSSL.cmake")
 
 add_library(dds_pqsec SHARED
