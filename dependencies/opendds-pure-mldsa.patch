@@ -1,0 +1,67 @@
+diff --git a/dds/DCPS/security/SSL/Certificate.cpp b/dds/DCPS/security/SSL/Certificate.cpp
+index ee78e66..b28e829 100644
+--- a/dds/DCPS/security/SSL/Certificate.cpp
++++ b/dds/DCPS/security/SSL/Certificate.cpp
+@@ -194,6 +194,20 @@ public:
+ 
+     EVP_MD_CTX_init(md_ctx);
+ 
++#ifdef OPENSSL_V_3_0
++    if (EVP_PKEY_is_a(public_key, "ML-DSA-65") || EVP_PKEY_is_a(public_key, "ML-DSA-87")) {
++      std::vector<unsigned char> message;
++      for (i = expected_contents.begin(); i != expected_contents.end(); ++i) {
++        if ((*i)->length())
++          message.insert(message.end(), (*i)->get_buffer(), (*i)->get_buffer() + (*i)->length());
++      }
++      const unsigned char* data = message.empty() ? reinterpret_cast<const unsigned char*>("") : &message[0];
++      return EVP_DigestVerifyInit(md_ctx, &pkey_ctx, 0, 0, public_key) == 1 &&
++        EVP_DigestVerify(md_ctx, src.get_buffer(), src.length(), data, message.size()) == 1 ? 0 : 1;
++    }
++#endif
++
++
+     if (1 != EVP_DigestVerifyInit(md_ctx, &pkey_ctx, EVP_sha256(), 0,
+                                   public_key)) {
+       OPENDDS_SSL_LOG_ERR("EVP_DigestVerifyInit failed");
+@@ -398,6 +412,10 @@ struct cache_dsign_algo_impl
+       return 0;
+     }
+ #else
++    if (EVP_PKEY_is_a(pkey_, "ML-DSA-65") || EVP_PKEY_is_a(pkey_, "ML-DSA-87")) {
++      dst = EVP_PKEY_is_a(pkey_, "ML-DSA-87") ? "ML-DSA-87" : "ML-DSA-65";
++      return 0;
++    }
+     const int ptype = EVP_PKEY_id (pkey_);
+     if (ptype == EVP_PKEY_RSA || ptype == EVP_PKEY_RSA_PSS) {
+       dst = "RSASSA-PSS-SHA256";
+diff --git a/dds/DCPS/security/SSL/PrivateKey.cpp b/dds/DCPS/security/SSL/PrivateKey.cpp
+index 92f1153..94b6775 100644
+--- a/dds/DCPS/security/SSL/PrivateKey.cpp
++++ b/dds/DCPS/security/SSL/PrivateKey.cpp
+@@ -95,6 +95,26 @@ public:
+ 
+     EVP_MD_CTX_init(md_ctx);
+ 
++#ifdef OPENSSL_V_3_0
++    if (EVP_PKEY_is_a(private_key, "ML-DSA-65") || EVP_PKEY_is_a(private_key, "ML-DSA-87")) {
++      std::vector<unsigned char> message;
++      for (i = src.begin(); i != src.end(); ++i) {
++        if ((*i)->length())
++          message.insert(message.end(), (*i)->get_buffer(), (*i)->get_buffer() + (*i)->length());
++      }
++      const unsigned char* data = message.empty() ? reinterpret_cast<const unsigned char*>("") : &message[0];
++      if (EVP_DigestSignInit(md_ctx, &pkey_ctx, 0, 0, private_key) != 1 ||
++          EVP_DigestSign(md_ctx, 0, &len, data, message.size()) != 1)
++        return 1;
++      dst.length(static_cast<CORBA::ULong>(len));
++      if (EVP_DigestSign(md_ctx, dst.get_buffer(), &len, data, message.size()) != 1)
++        return 1;
++      dst.length(static_cast<CORBA::ULong>(len));
++      return 0;
++    }
++#endif
++
++
+     if (1 != EVP_DigestSignInit(md_ctx, &pkey_ctx, EVP_sha256(), 0,
+                                 private_key)) {
+       OPENDDS_SSL_LOG_ERR("EVP_DigestSignInit failed");

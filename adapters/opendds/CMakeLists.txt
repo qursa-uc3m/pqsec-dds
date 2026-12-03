@@ -16,6 +16,7 @@ if(EXISTS "${OPENSSL_ROOT_DIR}/lib64")
   list(PREPEND CMAKE_LIBRARY_PATH "${OPENSSL_ROOT_DIR}/lib64")
 endif()
 find_package(OpenSSL 3.6 REQUIRED COMPONENTS Crypto)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/CheckOpenSSL.cmake")
 find_package(OpenDDS REQUIRED COMPONENTS NO_DEFAULTS
   OpenDDS::Dcps OpenDDS::Security OpenDDS::Rtps OpenDDS::Rtps_Udp
   security=TRUE)

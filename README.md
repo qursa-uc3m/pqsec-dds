@@ -3,6 +3,19 @@
 PQSec-DDS is a multi-DDS project for experimenting with post-quantum and
 hybrid authentication through the DDS Security Authentication SPI.
 
+## Reference implementation
+
+`main` is the maintained development reference. The PKI-DH implementation was
+introduced on [`pkidh-mlkem`](https://github.com/qursa-uc3m/pqsec-dds/tree/pkidh-mlkem).
+It replaces the earlier experimental protocol 1.1 and requires OpenSSL 3.6 or
+newer. Existing protocol 1.1 peers are not wire-compatible with this version.
+
+Both adapters support ML-KEM-768, ML-KEM-1024 and X25519MLKEM768, with pure
+ML-DSA-65, pure ML-DSA-87 or ECDSA P-256 identities. The DDS hash and traffic-key
+schedule remains unchanged. This is a research implementation, not a claim of
+CNSA 2.0 compliance. The hybrid DDS composition still needs computational
+analysis beyond its symbolic model.
+
 ## Repository layout
 
 ```text
@@ -41,9 +54,9 @@ cd adapters/cyclonedds
 ### OpenDDS
 
 The experimental OpenDDS adapter is documented in
-[adapters/opendds](adapters/opendds/README.md).  It requires the OpenDDS fork's
-`security-1.2-algorithms` branch while the external-loader and DDS Security
-1.2 changes are being proposed upstream.
+[adapters/opendds](adapters/opendds/README.md). It requires the pinned OpenDDS
+fork and pure ML-DSA helper patch documented in [dependencies](dependencies/README.md). The previously documented
+`security-1.2-algorithms` branch is not available on the public remote.
 
 ```sh
 cmake -S adapters/opendds -B adapters/opendds/build \
@@ -59,7 +72,10 @@ Both adapters implement [DDS:Auth:PKI-DH with ML-KEM and
 ML-DSA](protocol/pkidh-mlkem.md) and test against the same byte-for-byte
 [vectors](tests/vectors).  Each still has its
 own crypto wrapper and transcript code; moving those into `core/` is future
-work, as is running the two adapters against each other.
+work. The [interoperability harness](tests/interoperability) covers both vendors
+and handshake roles. Its documented dependency and discovery limitations apply;
+current vendor-range discovery identifiers do not provide cross-vendor DDS 1.2
+negotiation.
 
 ## License
 

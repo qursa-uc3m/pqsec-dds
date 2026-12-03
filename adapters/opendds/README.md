@@ -17,8 +17,9 @@ authentication on the existing, tested OpenDDS implementation.
 
 ## OpenDDS dependency
 
-The plugin currently requires the `security-1.2-algorithms` branch of the
-OpenDDS fork.  That branch adds:
+The plugin requires the pinned `feature/dds-security-1.2` branch of the
+OpenDDS fork plus the [pure ML-DSA helper patch](../../dependencies/README.md).
+Together they provide:
 
 1. INI-driven dynamic security-plugin registration.
 2. Selection of a global named security configuration at startup.
@@ -59,7 +60,8 @@ peer sends them, they must equal the local values, which are the ones used.
 
 ## Build and test
 
-First build the security-enabled OpenDDS fork.  Then configure this project with
+First apply the [pinned dependency patch](../../dependencies/README.md) and build
+the security-enabled OpenDDS fork.  Then configure this project with
 the same OpenSSL installation used for OpenDDS:
 
 ```sh
